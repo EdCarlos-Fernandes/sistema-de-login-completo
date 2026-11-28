@@ -39,7 +39,7 @@ public/
   register/           formulário e processamento do cadastro
   dashboard.php       área protegida com o painel de finanças
   logout.php          encerra a sessão e apaga o token
-finance_manager.sql   estrutura do banco (tabelas users e user_sessions)
+finance_manager.sql   estrutura do banco (tabelas users, user_sessions e transactions)
 ```
 
 ## Como rodar
@@ -55,7 +55,7 @@ finance_manager.sql   estrutura do banco (tabelas users e user_sessions)
 ## Próximos passos
 
 - O resumo e o gráfico do painel ainda mostram valores de exemplo. O próximo passo é ler as transações do banco.
-- Criar a tabela `transactions` no `finance_manager.sql` e usar a mesma conexão PDO no `add_transaction.php`.
+- Usar a mesma conexão PDO do resto do sistema no `add_transaction.php`.
 
 ## Licença
 
