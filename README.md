@@ -1,47 +1,64 @@
-# Sistema de Login
+# Sistema de login completo
 
-## Descrição
+Sistema de cadastro, login e área protegida em PHP com PDO, feito como **estudo de segurança em autenticação**. Depois do login, o usuário acessa um painel de finanças pessoais com resumo, gráfico e cadastro de transações.
 
-Este projeto é um sistema de login básico com autenticação de usuários. Permite que os usuários se registrem, façam login e acessem uma área protegida por senha.
-
-## Estrutura do Projeto
-
-- **_config/**
-  - `auth_check.php`: Verifica a autenticação do usuário e valida tokens de sessão.
-  - `config.php`: Configurações de conexão com o banco de dados.
-  - `database.php`: Conexão com o banco de dados usando PDO.
-
-- **public/**
-  - **login/**
-    - `login.php`: Formulário de login.
-    - `login_process.php`: Processamento do login e validação de credenciais.
-  - **register/**
-    - `register.php`: Formulário de registro.
-    - `register_process.php`: Processamento do registro e validação de dados.
-  - `dashboard.php`: Página principal acessada após o login.
-  - `logout.php`: Finaliza a sessão do usuário e redireciona para a página de login.
+![Tela de login](docs/login.webp)
 
 ## Segurança
 
-- **Sessões Seguras**: Utiliza parâmetros de cookie de sessão seguros (`secure`, `httponly`, `samesite`).
-- **Validação CSRF**: Protege contra ataques CSRF utilizando tokens CSRF em formulários.
-- **Senhas**: Armazena senhas de forma segura usando hashing com bcrypt.
-- **Autenticação de Sessão**: Valida sessões de usuário com tokens únicos armazenados no banco de dados.
+| Proteção | Como foi feita |
+|---|---|
+| Senhas | Guardadas com bcrypt (`password_hash`) e conferidas com `password_verify` |
+| Ataques CSRF | Token aleatório (`random_bytes`) nos formulários de login e cadastro |
+| Cookie de sessão | `secure`, `httponly` e `samesite=Strict` |
+| Sessão | Token de sessão de 64 caracteres salvo no banco e conferido em toda página protegida; apagado no logout |
+| SQL injection | Consultas com *prepared statements* do PDO |
 
-## Uso
+## Funcionalidades
 
-1. **Instalação**
-   - Clone o repositório: `git clone https://github.com/EdCarlos-Fernandes/sistema-de-login-completo.git`
-   - Importe o arquivo SQL `database.sql` para seu banco de dados MySQL.
-   - Configure as credenciais no arquivo `_config/config.php`.
+- Cadastro com validação dos dados.
+- Login e logout.
+- Área protegida (`dashboard.php`) acessível só com sessão válida.
+- Painel de finanças com saldo, receitas, despesas, gráfico de linha (Chart.js) e um formulário para adicionar transações.
+- Layout responsivo com Bootstrap, adaptado para celular.
 
-2. **Acesso**
-   - Acesse `public/login/login.php` para fazer login ou `public/register/register.php` para criar uma nova conta.
+## Tecnologias
 
-## Contribuições
+PHP, PDO, MySQL, Bootstrap 4, Chart.js e jQuery.
 
-Sinta-se à vontade para contribuir com melhorias ou correções. Abra uma issue ou um pull request com suas sugestões.
+## Estrutura
+
+```
+_config/
+  config.php          dados de conexão com o banco
+  database.php        conexão PDO
+  auth_check.php      confere a sessão e o token em toda página protegida
+  add_transaction.php grava uma transação
+public/
+  login/              formulário e processamento do login
+  register/           formulário e processamento do cadastro
+  dashboard.php       área protegida com o painel de finanças
+  logout.php          encerra a sessão e apaga o token
+finance_manager.sql   estrutura do banco (tabelas users e user_sessions)
+```
+
+## Como rodar
+
+1. Clone o repositório:
+   ```bash
+   git clone https://github.com/EdCarlos-Fernandes/sistema-de-login-completo.git
+   ```
+2. Crie um banco MySQL e importe o arquivo `finance_manager.sql`.
+3. Ajuste os dados de conexão em `_config/config.php`.
+4. Sirva o projeto com HTTPS. O cookie de sessão é `secure`, então em HTTP o login não se mantém. Depois acesse `public/register/register.php` para criar uma conta.
+
+## Próximos passos
+
+- O resumo e o gráfico do painel ainda mostram valores de exemplo. O próximo passo é ler as transações do banco.
+- Criar a tabela `transactions` no `finance_manager.sql` e usar a mesma conexão PDO no `add_transaction.php`.
 
 ## Licença
 
-Este projeto é licenciado sob a MIT License. Veja o arquivo [LICENSE.txt](LICENSE.txt) para mais detalhes.
+MIT. Veja o arquivo [LICENSE.txt](LICENSE.txt).
+
+Está também no meu portfólio: [devfernandes.com.br](https://devfernandes.com.br/#projetos).
