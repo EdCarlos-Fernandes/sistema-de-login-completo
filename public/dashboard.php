@@ -42,6 +42,31 @@ include('../_config/auth_check.php');
         .modal-content {
             padding: 20px;
         }
+        /* Celular: resumo financeiro empilhado e cabeçalho que quebra linha */
+        @media (max-width: 576px) {
+            .container.mt-5 {
+                margin-top: 24px !important;
+            }
+            .section-header {
+                flex-wrap: wrap;
+                gap: 12px;
+                align-items: center;
+            }
+            .section-header .btn {
+                width: 100%;
+            }
+            .financial-summary {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .chart-container {
+                height: 240px;
+            }
+            .navbar {
+                flex-wrap: nowrap;
+            }
+        }
     </style>
 </head>
 <body>
