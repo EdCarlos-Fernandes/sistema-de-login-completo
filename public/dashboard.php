@@ -1,5 +1,46 @@
 <?php
 include('../_config/auth_check.php');
+
+$userId = (int) $_SESSION['user_id'];
+
+function brl(float $valor): string
+{
+    return 'R$ ' . number_format($valor, 2, ',', '.');
+}
+
+// Totais do usuário
+$stmt = $pdo->prepare(
+    "SELECT COALESCE(SUM(CASE WHEN type = 'income' THEN value END), 0) AS receitas,
+            COALESCE(SUM(CASE WHEN type = 'expense' THEN value END), 0) AS despesas
+       FROM transactions WHERE user_id = :id"
+);
+$stmt->execute(['id' => $userId]);
+$totais = $stmt->fetch(PDO::FETCH_ASSOC);
+$receitas = (float) $totais['receitas'];
+$despesas = (float) $totais['despesas'];
+$saldo = $receitas - $despesas;
+
+// Receitas e despesas por mês (últimos 6 meses) para o gráfico
+$stmt = $pdo->prepare(
+    "SELECT DATE_FORMAT(transaction_date, '%m/%Y') AS mes,
+            SUM(CASE WHEN type = 'income' THEN value ELSE 0 END) AS receitas,
+            SUM(CASE WHEN type = 'expense' THEN value ELSE 0 END) AS despesas
+       FROM transactions
+      WHERE user_id = :id AND transaction_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+      GROUP BY DATE_FORMAT(transaction_date, '%Y-%m'), mes
+      ORDER BY DATE_FORMAT(transaction_date, '%Y-%m')"
+);
+$stmt->execute(['id' => $userId]);
+$porMes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Últimas transações
+$stmt = $pdo->prepare(
+    'SELECT transaction_date, type, value, description
+       FROM transactions WHERE user_id = :id
+      ORDER BY transaction_date DESC, id DESC LIMIT 5'
+);
+$stmt->execute(['id' => $userId]);
+$ultimas = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -131,15 +172,15 @@ include('../_config/auth_check.php');
                 <div class="financial-summary">
                     <div>
                         <h5>Saldo Total</h5>
-                        <p>R$ 1.234,56</p>
+                        <p><?php echo brl($saldo); ?></p>
                     </div>
                     <div>
                         <h5>Receitas</h5>
-                        <p>R$ 2.023,56</p>
+                        <p><?php echo brl($receitas); ?></p>
                     </div>
                     <div>
                         <h5>Despesas</h5>
-                        <p>R$ 789,00</p>
+                        <p><?php echo brl($despesas); ?></p>
                     </div>
                 </div>
             </div>
@@ -162,8 +203,22 @@ include('../_config/auth_check.php');
             <div class="col-md-4">
                 <div class="card">
                     <div class="card-body">
-                        <h5 class="card-title">Visualizar Transações</h5>
-                        <p class="card-text">Aqui você pode listar e filtrar suas transações financeiras.</p>
+                        <h5 class="card-title">Últimas transações</h5>
+                        <?php if (!$ultimas): ?>
+                            <p class="card-text text-muted">Nenhuma transação ainda. Use o botão Adicionar Transação.</p>
+                        <?php else: ?>
+                            <ul class="list-unstyled mb-0">
+                                <?php foreach ($ultimas as $t): ?>
+                                    <li class="d-flex justify-content-between border-bottom py-1">
+                                        <span><?php echo date('d/m', strtotime($t['transaction_date'])); ?>
+                                            <?php echo htmlspecialchars($t['description'] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
+                                        <strong class="<?php echo $t['type'] === 'income' ? 'text-success' : 'text-danger'; ?>">
+                                            <?php echo ($t['type'] === 'income' ? '+ ' : '- ') . brl((float) $t['value']); ?>
+                                        </strong>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -215,18 +270,18 @@ include('../_config/auth_check.php');
         var financialChart = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: ['01-01-2024', '02-01-2024', '03-01-2024', '04-01-2024', '05-01-2024', '06-01-2024'],
+                labels: <?php echo json_encode(array_column($porMes, 'mes')); ?>,
                 datasets: [
                     {
                         label: 'Receitas',
-                        data: [1200, 3500, 1700, 1600, 1800, 1900],
+                        data: <?php echo json_encode(array_map('floatval', array_column($porMes, 'receitas'))); ?>,
                         borderColor: 'rgba(75, 192, 192, 1)',
                         borderWidth: 2,
                         fill: false
                     },
                     {
                         label: 'Despesas',
-                        data: [800, 900, 950, 850, 1000, 1100],
+                        data: <?php echo json_encode(array_map('floatval', array_column($porMes, 'despesas'))); ?>,
                         borderColor: 'rgba(255, 99, 132, 1)',
                         borderWidth: 2,
                         fill: false
@@ -257,7 +312,7 @@ include('../_config/auth_check.php');
                         beginAtZero: true,
                         title: {
                             display: true,
-                            text: 'Data'
+                            text: 'Mês'
                         }
                     },
                     y: {
@@ -286,9 +341,8 @@ include('../_config/auth_check.php');
                     success: function(response) {
                         console.log('Resposta:', response); // Adicione isto para verificar a resposta
                         if (response.status === 'success') {
-                            alert('Transação adicionada com sucesso!');
                             $('#addTransactionModal').modal('hide');
-                            // Aqui você pode adicionar a lógica para atualizar a página ou a tabela de transações
+                            location.reload(); // atualiza totais, gráfico e últimas transações
                         } else {
                             alert('Erro: ' + response.message);
                         }
