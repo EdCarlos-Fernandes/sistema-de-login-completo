@@ -34,13 +34,6 @@ CREATE TABLE `users` (
   `email` varchar(100) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Despejando dados para a tabela `users`
---
-
-INSERT INTO `users` (`id`, `username`, `password`, `email`) VALUES
-(4, 'admin', '$2y$10$Ja.cQr/9Pg.J46HMPMIrcuST3gE2FIToLOrKSxVGws1KyBsNblwfW', 'edcarlosfernandes017@gmail.com');
-
 -- --------------------------------------------------------
 
 --
@@ -52,13 +45,6 @@ CREATE TABLE `user_sessions` (
   `user_id` int(11) NOT NULL,
   `session_token` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Despejando dados para a tabela `user_sessions`
---
-
-INSERT INTO `user_sessions` (`id`, `user_id`, `session_token`) VALUES
-(23, 4, 'cc2be0abe676c8c7b9093a241d681b2fdc0740e312371f09978dfabd308b195d');
 
 --
 -- Índices para tabelas despejadas
@@ -85,13 +71,13 @@ ALTER TABLE `user_sessions`
 -- AUTO_INCREMENT de tabela `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT de tabela `user_sessions`
 --
 ALTER TABLE `user_sessions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- Restrições para tabelas despejadas
