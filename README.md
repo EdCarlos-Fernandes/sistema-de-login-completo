@@ -19,7 +19,7 @@ Sistema de cadastro, login e área protegida em PHP com PDO, feito como **estudo
 - Cadastro com validação dos dados.
 - Login e logout.
 - Área protegida (`dashboard.php`) acessível só com sessão válida.
-- Painel de finanças com saldo, receitas, despesas, gráfico de linha (Chart.js) e um formulário para adicionar transações.
+- Painel de finanças com saldo, receitas e despesas calculados no banco, gráfico dos últimos 6 meses (Chart.js), últimas transações e formulário para adicionar novas.
 - Layout responsivo com Bootstrap, adaptado para celular.
 
 ## Tecnologias
@@ -54,7 +54,8 @@ finance_manager.sql   estrutura do banco (tabelas users, user_sessions e transac
 
 ## Próximos passos
 
-- O resumo e o gráfico do painel ainda mostram valores de exemplo. O próximo passo é ler as transações do banco.
+- Tela para listar, filtrar e editar todas as transações.
+- Categorias, orçamentos e metas (os cartões já estão no painel).
 
 ## Licença
 
