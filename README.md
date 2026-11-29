@@ -55,7 +55,6 @@ finance_manager.sql   estrutura do banco (tabelas users, user_sessions e transac
 ## Próximos passos
 
 - O resumo e o gráfico do painel ainda mostram valores de exemplo. O próximo passo é ler as transações do banco.
-- Usar a mesma conexão PDO do resto do sistema no `add_transaction.php`.
 
 ## Licença
 
